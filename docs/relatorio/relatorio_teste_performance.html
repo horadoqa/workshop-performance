@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relatório de Teste de Performance</title>
+<style>
+        :root {
+            --bg: #f4f7f6;
+            --panel: #fff;
+            --text: #17231f;
+            --muted: #687770;
+            --line: #dce5e0;
+            --green: #16865b;
+            --green2: #e8f5ee;
+            --red: #b54747;
+            --amber: #9b6a13;
+            --shadow: 0 8px 28px rgba(20, 50, 35, .07)
+        }
+
+        * { box-sizing: border-box }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font: 15px/1.5 Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif
+        }
+
+        header {
+            background: linear-gradient(120deg, #123d2d, #16865b);
+            color: #fff;
+            padding: 32px 20px
+        }
+
+        .header-inner, main { max-width: 1100px; margin: auto }
+        .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; font-weight: 700; opacity: .8 }
+        h1 { font-size: clamp(1.7rem, 4vw, 2.5rem); line-height: 1.15; margin: .35rem 0 }
+        .subtitle { max-width: 760px; color: #e0eee7; margin: 8px 0 0 }
+        main { padding: 24px 18px 60px }
+        .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 22px; box-shadow: var(--shadow); margin-bottom: 18px }
+        .topline { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap }
+        .muted { color: var(--muted) }
+        .small { font-size: .85rem }
+        h2 { font-size: 1.35rem; margin: 0 0 5px }
+        h3 { font-size: 1.05rem; margin: 0 0 8px }
+        .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 20px }
+        .field { display: flex; flex-direction: column; gap: 6px }
+        .field.full { grid-column: 1/-1 }
+        label { font-weight: 650; font-size: .9rem }
+        input, textarea, select {
+            width: 100%; border: 1px solid #cbd8d1; border-radius: 9px; padding: 11px 12px;
+            background: #fff; color: var(--text); font: inherit; outline: none
+        }
+        textarea { min-height: 82px; resize: vertical }
+        input:focus, textarea:focus, select:focus { border-color: var(--green); box-shadow: 0 0 0 3px #16865b1c }
+        .actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 22px; flex-wrap: wrap }
+        button { border: 0; border-radius: 9px; padding: 10px 15px; font: inherit; font-weight: 650; cursor: pointer; background: var(--green); color: #fff }
+        button.secondary { background: #edf2ef; color: #24352d; border: 1px solid var(--line) }
+        button:disabled { opacity: .4; cursor: not-allowed }
+        button.danger { background: #fff0f0; color: var(--red); border: 1px solid #f0d0d0 }
+        .toolbar { display: flex; gap: 8px; flex-wrap: wrap }
+        .stats { display: flex; gap: 28px; flex-wrap: wrap }
+        .stat strong { font-size: 1.6rem; display: block }
+        .hidden { display: none !important }
+        .table-wrap { overflow-x: auto }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; min-width: 650px }
+        th, td { text-align: left; padding: 11px; border-bottom: 1px solid var(--line); vertical-align: top }
+        th { font-size: .82rem; color: var(--muted); background: #f8faf9 }
+        td input, td select { min-width: 105px; padding: 8px }
+        .note { background: #fff9e9; border: 1px solid #f0dfb7; padding: 13px; border-radius: 10px; color: #624a19 }
+        .alert { padding: 13px 15px; border-radius: 10px; margin: 10px 0; border: 1px solid }
+        .alert.warn { background: #fff8e8; border-color: #f0dfb7; color: #704e0d }
+        .alert.info { background: #eef6f2; border-color: #d5e8dc; color: #24563e }
+        .alert.bad { background: #fff0f0; border-color: #f0d0d0; color: #873b3b }
+        .summary-section { border: 1px solid var(--line); border-radius: 12px; padding: 15px; margin: 12px 0 }
+        .summary-row { padding: 8px 0; border-bottom: 1px solid #edf1ee }
+        .summary-row:last-child { border: 0 }
+        .summary-row b { display: block; font-size: .85rem }
+        .summary-row span { white-space: pre-wrap }
+        .pill { display: inline-block; border-radius: 99px; padding: 4px 10px; font-size: .8rem; font-weight: 700; background: var(--green2); color: var(--green) }
+        .pill.fail { background: #fff0f0; color: var(--red) }
+        .pill.pending { background: #fff8e8; color: var(--amber) }
+        .progress-track { height: 9px; background: #e8eeeb; border-radius: 99px; overflow: hidden; margin: 12px 0 18px }
+        .progress-fill { height: 100%; background: var(--green); width: 0; transition: width .2s }
+        footer { text-align: center; color: var(--muted); font-size: .82rem; padding: 10px }
+        @media(max-width:680px) {
+            .field-grid { grid-template-columns: 1fr }
+            .panel { padding: 17px }
+            .stats { gap: 18px }
+            .actions button { flex: 1 }
+        }
+        @media print {
+            body { background: #fff }
+            .no-print, header .subtitle { display: none !important }
+            .panel { box-shadow: none; break-inside: avoid }
+            input, textarea, select { border: 0; padding: 2px 0; appearance: none }
+            button { display: none !important }
+        }
+</style>
+</head>
+<body>
+<header>
+    <div class="header-inner">
+        <div class="eyebrow">Engenharia de qualidade · Performance</div>
+        <h1>Relatório de Teste de Performance</h1>
+        <p class="subtitle">Modelo para registrar planejamento, execução, evidências, análise dos resultados e conclusão dos testes de performance.</p>
+    </div>
+</header>
+<main>
+    <section class="panel no-print">
+        <div class="topline">
+            <div><strong>Gerenciar relatório</strong><div class="muted small">Os dados ficam neste navegador enquanto você trabalha. Exporte o JSON para guardar ou transferir o relatório.</div></div>
+            <div class="toolbar">
+                <button class="secondary" id="importBtn">Importar JSON</button>
+                <input class="hidden" type="file" id="importFile" accept=".json,application/json">
+                <button class="secondary" id="exportBtn">Exportar JSON</button>
+                <button class="secondary" id="printBtn">Imprimir / PDF</button>
+                <button class="danger" id="clearBtn">Limpar formulário</button>
+            </div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+        <div class="topline small muted"><span id="completion">0% preenchido</span><span>Preencha as seções abaixo e exporte o arquivo .json.</span></div>
+    </section>
+
+    <section class="panel">
+        <div class="topline"><div><h2>1. Identificação e contexto</h2><span class="muted small">Informações gerais sobre o sistema e a execução.</span></div><span class="pill">Identificação</span></div>
+        <div class="field-grid">
+            <div class="field"><label for="reportTitle">Título do relatório</label><input id="reportTitle" data-field="reportTitle" placeholder="Ex.: Teste de carga — Portal do Cliente"></div>
+            <div class="field"><label for="system">Sistema / aplicação</label><input id="system" data-field="system"></div>
+            <div class="field"><label for="version">Versão / release</label><input id="version" data-field="version"></div>
+            <div class="field"><label for="businessArea">Área de negócio</label><input id="businessArea" data-field="businessArea"></div>
+            <div class="field"><label for="environment">Ambiente testado</label><select id="environment" data-field="environment"><option value="">Selecione...</option><option>Desenvolvimento</option><option>Homologação</option><option>Pré-produção</option><option>Produção</option><option>Ambiente dedicado</option></select></div>
+            <div class="field"><label for="baseUrl">URL / endpoint principal</label><input id="baseUrl" data-field="baseUrl" type="url"></div>
+            <div class="field"><label for="startDate">Início dos testes</label><input id="startDate" data-field="startDate" type="datetime-local"></div>
+            <div class="field"><label for="endDate">Término dos testes</label><input id="endDate" data-field="endDate" type="datetime-local"></div>
+            <div class="field"><label for="responsible">Responsável pelo teste</label><input id="responsible" data-field="responsible"></div>
+            <div class="field"><label for="team">Equipe / participantes</label><input id="team" data-field="team"></div>
+            <div class="field"><label for="tool">Ferramenta utilizada</label><select id="tool" data-field="tool"><option value="">Selecione...</option><option>k6</option><option>Apache JMeter</option><option>Gatling</option><option>Locust</option><option>Outro</option></select></div>
+            <div class="field"><label for="toolVersion">Versão da ferramenta</label><input id="toolVersion" data-field="toolVersion"></div>
+            <div class="field full"><label for="objective">Objetivo e escopo do teste</label><textarea id="objective" data-field="objective" placeholder="Descreva o que foi validado, jornadas contempladas e o que ficou fora do escopo."></textarea></div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>2. Arquitetura e ambiente</h2><span class="muted small">Registre a topologia e a capacidade disponível durante a execução.</span>
+        <div class="field-grid">
+            <div class="field full"><label for="architecture">Arquitetura / componentes envolvidos</label><textarea id="architecture" data-field="architecture" placeholder="Frontend, API Gateway, serviços, microsserviços, integrações..."></textarea></div>
+            <div class="field"><label for="infra">Infraestrutura / hospedagem</label><textarea id="infra" data-field="infra" placeholder="Cloud, on-premises, nós, instâncias..."></textarea></div>
+            <div class="field"><label for="resources">Recursos (CPU, memória, autoscaling)</label><textarea id="resources" data-field="resources"></textarea></div>
+            <div class="field"><label for="database">Banco de dados / persistência</label><textarea id="database" data-field="database"></textarea></div>
+            <div class="field"><label for="dependencies">Cache, mensageria e integrações</label><textarea id="dependencies" data-field="dependencies"></textarea></div>
+            <div class="field"><label for="monitoring">Monitoramento / APM / observabilidade</label><textarea id="monitoring" data-field="monitoring"></textarea></div>
+            <div class="field"><label for="environmentNotes">Configurações e diferenças relevantes do ambiente</label><textarea id="environmentNotes" data-field="environmentNotes"></textarea></div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="topline"><div><h2>3. Estratégia e cenários executados</h2><span class="muted small">Descreva o perfil de carga e cada cenário realizado.</span></div><button class="secondary no-print" id="addScenario">+ Adicionar cenário</button></div>
+        <div class="field-grid">
+            <div class="field"><label for="strategy">Estratégia de execução</label><textarea id="strategy" data-field="strategy" placeholder="Ramp-up, duração, ramp-down, pausas, distribuição de carga..."></textarea></div>
+            <div class="field"><label for="dataStrategy">Massa de dados / usuários</label><textarea id="dataStrategy" data-field="dataStrategy"></textarea></div>
+        </div>
+        <div class="table-wrap">
+            <table id="scenarioTable"><thead><tr><th>Cenário</th><th>Tipo</th><th>VUs / usuários</th><th>Duração</th><th>Taxa alvo (RPS)</th><th>Descrição / jornada</th><th class="no-print">Ação</th></tr></thead><tbody></tbody></table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>4. Critérios de aceite e resultados</h2><span class="muted small">Compare os objetivos definidos com os valores observados.</span>
+        <div class="table-wrap">
+            <table id="metricsTable">
+                <thead><tr><th>Métrica</th><th>Critério / limite</th><th>Resultado obtido</th><th>Unidade</th><th>Status</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>Tempo médio</strong></td><td><input data-metric="avgTarget" placeholder="Ex.: ≤ 500"></td><td><input data-metric="avgResult" placeholder="Ex.: 420"></td><td>ms</td><td><select data-metric="avgStatus"><option value="Não avaliado">Não avaliado</option><option value="Aprovado">Aprovado</option><option value="Reprovado">Reprovado</option></select></td></tr>
+                    <tr><td><strong>P90</strong></td><td><input data-metric="p90Target"></td><td><input data-metric="p90Result"></td><td>ms</td><td><select data-metric="p90Status"><option value="Não avaliado">Não avaliado</option><option value="Aprovado">Aprovado</option><option value="Reprovado">Reprovado</option></select></td></tr>
+                    <tr><td><strong>P95</strong></td><td><input data-metric="p95Target"></td><td><input data-metric="p95Result"></td><td>ms</td><td><select data-metric="p95Status"><option value="Não avaliado">Não avaliado</option><option value="Aprovado">Aprovado</option><option value="Reprovado">Reprovado</option></select></td></tr>
+                    <tr><td><strong>P99</strong></td><td><input data-metric="p99Target"></td><td><input data-metric="p99Result"></td><td>ms</td><td><select data-metric="p99Status"><option value="Não avaliado">Não avaliado</option><option value="Aprovado">Aprovado</option><option value="Reprovado">Reprovado</option></select></td></tr>
+                    <tr><td><strong>Throughput</strong></td><td><input data-metric="throughputTarget"></td><td><input data-metric="throughputResult"></td><td>RPS / TPS</td><td><select data-metric="throughputStatus"><option value="Não avaliado">Não avaliado</option><option value="Aprovado">Aprovado</option><option value="Reprovado">Reprovado</option></select></td></tr>
+                    <tr><td><strong>Taxa de erro</strong></td><td><input data-metric="errorTarget"></td><td><input data-metric="errorResult"></td><td>%</td><td><select data-metric="errorStatus"><option value="Não avaliado">Não avaliado</option><option value="Aprovado">Aprovado</option><option value="Reprovado">Reprovado</option></select></td></tr>
+                    <tr><td><strong>Disponibilidade</strong></td><td><input data-metric="availabilityTarget"></td><td><input data-metric="availabilityResult"></td><td>%</td><td><select data-metric="availabilityStatus"><option value="Não avaliado">Não avaliado</option><option value="Aprovado">Aprovado</option><option value="Reprovado">Reprovado</option></select></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="field-grid">
+            <div class="field"><label for="totalRequests">Total de requisições</label><input id="totalRequests" data-field="totalRequests" type="number" min="0"></div>
+            <div class="field"><label for="failedRequests">Requisições com falha</label><input id="failedRequests" data-field="failedRequests" type="number" min="0"></div>
+            <div class="field"><label for="maxUsers">Pico de usuários virtuais / simultâneos</label><input id="maxUsers" data-field="maxUsers"></div>
+            <div class="field"><label for="peakThroughput">Pico de throughput observado</label><input id="peakThroughput" data-field="peakThroughput"></div>
+            <div class="field full"><label for="resultsNotes">Observações sobre os resultados</label><textarea id="resultsNotes" data-field="resultsNotes"></textarea></div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>5. Análise técnica e evidências</h2><span class="muted small">Correlacione os resultados com os recursos e componentes da arquitetura.</span>
+        <div class="field-grid">
+            <div class="field"><label for="bottlenecks">Gargalos identificados</label><textarea id="bottlenecks" data-field="bottlenecks"></textarea></div>
+            <div class="field"><label for="infraAnalysis">CPU, memória, rede e infraestrutura</label><textarea id="infraAnalysis" data-field="infraAnalysis"></textarea></div>
+            <div class="field"><label for="appAnalysis">Aplicação, serviços e logs</label><textarea id="appAnalysis" data-field="appAnalysis"></textarea></div>
+            <div class="field"><label for="dbAnalysis">Banco de dados, queries, locks e conexões</label><textarea id="dbAnalysis" data-field="dbAnalysis"></textarea></div>
+            <div class="field"><label for="integrationAnalysis">Integrações, filas e dependências externas</label><textarea id="integrationAnalysis" data-field="integrationAnalysis"></textarea></div>
+            <div class="field"><label for="evidence">Links de dashboards, logs, traces e evidências</label><textarea id="evidence" data-field="evidence" placeholder="Cole URLs ou identifique anexos e evidências."></textarea></div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>6. Incidentes e riscos observados</h2>
+        <div class="field-grid">
+            <div class="field"><label for="incidents">Incidentes / erros durante a execução</label><textarea id="incidents" data-field="incidents"></textarea></div>
+            <div class="field"><label for="risks">Riscos e limitações do teste</label><textarea id="risks" data-field="risks"></textarea></div>
+            <div class="field"><label for="deviations">Desvios em relação ao planejamento</label><textarea id="deviations" data-field="deviations"></textarea></div>
+            <div class="field"><label for="workarounds">Ações corretivas / contornos aplicados</label><textarea id="workarounds" data-field="workarounds"></textarea></div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>7. Conclusão e recomendações</h2>
+        <div class="field-grid">
+            <div class="field"><label for="overallStatus">Resultado geral</label><select id="overallStatus" data-field="overallStatus"><option value="">Selecione...</option><option>Aprovado</option><option>Aprovado com ressalvas</option><option>Reprovado</option><option>Inconclusivo</option></select></div>
+            <div class="field"><label for="approvalDate">Data da conclusão</label><input id="approvalDate" data-field="approvalDate" type="date"></div>
+            <div class="field full"><label for="conclusion">Conclusão executiva</label><textarea id="conclusion" data-field="conclusion" placeholder="Resuma se os objetivos e critérios de aceite foram atendidos."></textarea></div>
+            <div class="field full"><label for="recommendations">Recomendações e próximos passos</label><textarea id="recommendations" data-field="recommendations"></textarea></div>
+        </div>
+        <div class="field-grid">
+            <div class="field"><label for="qaApproval">Responsável QA / Performance</label><input id="qaApproval" data-field="qaApproval"></div>
+            <div class="field"><label for="techApproval">Responsável técnico / negócio</label><input id="techApproval" data-field="techApproval"></div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="topline"><div><h2>8. Visão consolidada</h2><span class="muted small">Resumo calculado a partir dos dados informados.</span></div><button class="secondary no-print" id="refreshSummary">Atualizar resumo</button></div>
+        <div class="stats">
+            <div class="stat"><strong id="statScenarios">0</strong><span class="muted small">Cenários registrados</span></div>
+            <div class="stat"><strong id="statApproved">0</strong><span class="muted small">Métricas aprovadas</span></div>
+            <div class="stat"><strong id="statFailed">0</strong><span class="muted small">Métricas reprovadas</span></div>
+            <div class="stat"><strong id="statErrors">—</strong><span class="muted small">Taxa de erro calculada</span></div>
+        </div>
+        <div id="summaryAlerts" class="alert info">Preencha os resultados e os status das métricas para gerar a visão consolidada.</div>
+    </section>
+    <footer>Modelo de relatório de teste de performance · Revise os dados antes de compartilhar os resultados.</footer>
+</main>
+<script>
+(() => {
+    const STORAGE_KEY = "performanceReportV1";
+    const $ = id => document.getElementById(id);
+    let scenarios = [];
+    let data = { fields: {}, metrics: {}, scenarios: [] };
+    const fieldEls = [...document.querySelectorAll("[data-field]")];
+    const metricEls = [...document.querySelectorAll("[data-metric]")];
+
+    function readForm() {
+        fieldEls.forEach(el => data.fields[el.dataset.field] = el.value);
+        metricEls.forEach(el => data.metrics[el.dataset.metric] = el.value);
+        data.scenarios = scenarios;
+        return data;
+    }
+    function save() {
+        readForm();
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+        updateProgress();
+        updateSummary();
+    }
+    function updateProgress() {
+        const all = [...fieldEls, ...metricEls];
+        const filled = all.filter(el => String(el.value).trim()).length;
+        const pct = Math.round(filled / all.length * 100);
+        $("progress").style.width = pct + "%";
+        $("completion").textContent = `${pct}% preenchido · ${filled}/${all.length} campos`;
+    }
+    function renderScenarios() {
+        const tbody = $("scenarioTable").querySelector("tbody");
+        tbody.innerHTML = scenarios.map((s, i) => `
+            <tr>
+                <td><input aria-label="Nome do cenário" data-scenario="${i}" data-prop="name" value="${esc(s.name)}" placeholder="Cenário ${i+1}"></td>
+                <td><select aria-label="Tipo de teste" data-scenario="${i}" data-prop="type">${["Carga","Stress","Spike","Endurance","Baseline","Volume","Outro"].map(v=>`<option ${s.type===v?"selected":""}>${v}</option>`).join("")}</select></td>
+                <td><input aria-label="Usuários virtuais" data-scenario="${i}" data-prop="users" value="${esc(s.users)}" placeholder="Ex.: 200"></td>
+                <td><input aria-label="Duração" data-scenario="${i}" data-prop="duration" value="${esc(s.duration)}" placeholder="Ex.: 20 min"></td>
+                <td><input aria-label="RPS alvo" data-scenario="${i}" data-prop="targetRps" value="${esc(s.targetRps)}" placeholder="Ex.: 100"></td>
+                <td><input aria-label="Descrição" data-scenario="${i}" data-prop="description" value="${esc(s.description)}" placeholder="Jornada / operação"></td>
+                <td class="no-print"><button class="danger" data-remove="${i}" type="button">Remover</button></td>
+            </tr>`).join("");
+        tbody.querySelectorAll("[data-scenario]").forEach(el => el.addEventListener("input", e => {
+            const {scenario, prop} = e.target.dataset; scenarios[Number(scenario)][prop] = e.target.value; save();
+        }));
+        tbody.querySelectorAll("[data-remove]").forEach(el => el.addEventListener("click", e => {
+            scenarios.splice(Number(e.currentTarget.dataset.remove), 1); renderScenarios(); save();
+        }));
+        $("statScenarios").textContent = scenarios.length;
+    }
+    function esc(value) {
+        return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    }
+    function updateSummary() {
+        const vals = Object.values(data.metrics);
+        const statuses = ["avgStatus","p90Status","p95Status","p99Status","throughputStatus","errorStatus","availabilityStatus"].map(k=>data.metrics[k] || "Não avaliado");
+        const approved = statuses.filter(v=>v==="Aprovado").length;
+        const failed = statuses.filter(v=>v==="Reprovado").length;
+        $("statApproved").textContent = approved;
+        $("statFailed").textContent = failed;
+        const total = Number(data.fields.totalRequests), errors = Number(data.fields.failedRequests);
+        $("statErrors").textContent = total > 0 && errors >= 0 ? ((errors/total)*100).toFixed(2)+"%" : "—";
+        const box = $("summaryAlerts");
+        if (failed) {
+            box.className = "alert bad";
+            box.textContent = `${failed} métrica(s) reprovada(s). Avalie os desvios, evidências e impacto antes de aprovar a aplicação.`;
+        } else if (approved && approved === statuses.filter(v=>v!=="Não avaliado").length) {
+            box.className = "alert info";
+            box.textContent = `Todas as ${approved} métrica(s) avaliadas estão aprovadas. Confirme se todos os critérios relevantes foram registrados.`;
+        } else {
+            box.className = "alert warn";
+            box.textContent = "Há métricas não avaliadas ou sem status definido. A visão consolidada não substitui a análise técnica.";
+        }
+    }
+    function applyData(input) {
+        if (!input || typeof input !== "object") throw new Error("Estrutura inválida");
+        // Aceita o formato exportado por este relatório e o formato simples { fields, metrics, scenarios }.
+        const incoming = input.data && typeof input.data === "object" ? input.data : input;
+        if (incoming.fields || incoming.metrics || incoming.scenarios) {
+            data = {fields: incoming.fields || {}, metrics: incoming.metrics || {}, scenarios: Array.isArray(incoming.scenarios) ? incoming.scenarios : []};
+        } else if (incoming.respostas && typeof incoming.respostas === "object") {
+            // Compatibilidade básica com JSON do formulário de levantamento técnico: mantém as respostas importadas.
+            data = {fields: {sourceIntakeAnswers: JSON.stringify(incoming.respostas, null, 2)}, metrics: {}, scenarios: [], importedIntakeAnswers: incoming.respostas};
+        } else {
+            throw new Error("O JSON não contém fields/metrics/scenarios nem respostas.");
+        }
+        fieldEls.forEach(el => el.value = data.fields[el.dataset.field] ?? "");
+        metricEls.forEach(el => el.value = data.metrics[el.dataset.metric] ?? "");
+        scenarios = data.scenarios.map(s => ({name:s.name||"", type:s.type||"Carga", users:s.users||"", duration:s.duration||"", targetRps:s.targetRps||"", description:s.description||""}));
+        renderScenarios(); save();
+    }
+    function download(filename, content, type) {
+        const blob = new Blob([content], {type});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a"); a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    }
+    fieldEls.forEach(el => el.addEventListener("input", save));
+    metricEls.forEach(el => el.addEventListener("input", save));
+    $("addScenario").addEventListener("click", () => {
+        scenarios.push({name:"",type:"Carga",users:"",duration:"",targetRps:"",description:""});
+        renderScenarios(); save();
+    });
+    $("exportBtn").addEventListener("click", () => {
+        const payload = {schemaVersion:"1.0", reportType:"performance-test-report", exportedAt:new Date().toISOString(), data:readForm()};
+        download("relatorio-teste-performance.json", JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
+    });
+    $("importBtn").addEventListener("click", () => $("importFile").click());
+    $("importFile").addEventListener("change", async e => {
+        const file = e.target.files[0]; if (!file) return;
+        try {
+            const parsed = JSON.parse(await file.text()); applyData(parsed);
+            alert("Relatório importado com sucesso.");
+        } catch (err) { alert("Não foi possível importar o arquivo. Verifique se é um JSON válido e compatível.\n" + err.message); }
+        e.target.value = "";
+    });
+    $("printBtn").addEventListener("click", () => window.print());
+    $("refreshSummary").addEventListener("click", () => { save(); updateSummary(); });
+    $("clearBtn").addEventListener("click", () => {
+        if (!confirm("Deseja limpar todos os dados deste relatório? Exporte um backup antes, se necessário.")) return;
+        data = {fields:{},metrics:{},scenarios:[]}; scenarios = [];
+        fieldEls.forEach(el=>el.value=""); metricEls.forEach(el=>el.value="");
+        renderScenarios(); save();
+    });
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) applyData(JSON.parse(saved));
+        else { scenarios = [{name:"Cenário 1",type:"Carga",users:"",duration:"",targetRps:"",description:""}]; renderScenarios(); save(); }
+    } catch (e) { scenarios = []; renderScenarios(); save(); }
+})();
+</script>
+</body>
+</html>
