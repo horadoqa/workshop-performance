@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Formulário técnico para levantamento e diagnóstico de performance de sistemas.">
+    <title>Levantamento de Performance de Sistemas</title>
+    <style>
+        :root {
+            --bg: #f4f7f6;
+            --panel: #fff;
+            --text: #17231f;
+            --muted: #687770;
+            --line: #dce5e0;
+            --green: #16865b;
+            --green2: #e8f5ee;
+            --red: #b54747;
+            --amber: #9b6a13;
+            --shadow: 0 8px 28px rgba(20, 50, 35, .07)
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font: 15px/1.5 Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif
+        }
+
+        header {
+            background: linear-gradient(120deg, #123d2d, #16865b);
+            color: #fff;
+            padding: 32px 20px
+        }
+
+        .header-inner,
+        main {
+            max-width: 1100px;
+            margin: auto
+        }
+
+        .eyebrow {
+            text-transform: uppercase;
+            letter-spacing: .12em;
+            font-size: .75rem;
+            font-weight: 700;
+            opacity: .8
+        }
+
+        h1 {
+            font-size: clamp(1.7rem, 4vw, 2.5rem);
+            line-height: 1.15;
+            margin: .35rem 0
+        }
+
+        .subtitle {
+            max-width: 760px;
+            color: #e0eee7;
+            margin: 8px 0 0
+        }
+
+        main {
+            padding: 24px 18px 60px
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: var(--shadow);
+            margin-bottom: 18px
+        }
+
+        .topline {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap
+        }
+
+        .muted {
+            color: var(--muted)
+        }
+
+        .small {
+            font-size: .85rem
+        }
+
+        .progress-track {
+            height: 9px;
+            background: #e8eeeb;
+            border-radius: 99px;
+            overflow: hidden;
+            margin: 12px 0 18px
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--green);
+            width: 0;
+            transition: width .2s
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 5px;
+            margin: 14px 0 22px
+        }
+
+        .step-dot {
+            height: 7px;
+            border-radius: 99px;
+            background: #e4ebe7;
+            border: 0;
+            padding: 0;
+            cursor: pointer
+        }
+
+        .step-dot.active,
+        .step-dot.done {
+            background: var(--green)
+        }
+
+        h2 {
+            font-size: 1.35rem;
+            margin: 0 0 5px
+        }
+
+        h3 {
+            font-size: 1.05rem;
+            margin: 0 0 8px
+        }
+
+        .field-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-top: 20px
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px
+        }
+
+        .field.full {
+            grid-column: 1/-1
+        }
+
+        label {
+            font-weight: 650;
+            font-size: .9rem
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            border: 1px solid #cbd8d1;
+            border-radius: 9px;
+            padding: 11px 12px;
+            background: #fff;
+            color: var(--text);
+            font: inherit;
+            outline: none
+        }
+
+        textarea {
+            min-height: 82px;
+            resize: vertical
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px #16865b1c
+        }
+
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-top: 22px;
+            flex-wrap: wrap
+        }
+
+        button {
+            border: 0;
+            border-radius: 9px;
+            padding: 10px 15px;
+            font: inherit;
+            font-weight: 650;
+            cursor: pointer;
+            background: var(--green);
+            color: #fff
+        }
+
+        button.secondary {
+            background: #edf2ef;
+            color: #24352d;
+            border: 1px solid var(--line)
+        }
+
+        button:disabled {
+            opacity: .4;
+            cursor: not-allowed
+        }
+
+        button.danger {
+            background: #fff0f0;
+            color: var(--red);
+            border: 1px solid #f0d0d0
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap
+        }
+
+        .stats {
+            display: flex;
+            gap: 28px;
+            flex-wrap: wrap
+        }
+
+        .stat strong {
+            font-size: 1.6rem;
+            display: block
+        }
+
+        .hidden {
+            display: none !important
+        }
+
+        .table-wrap {
+            overflow-x: auto
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 11px;
+            border-bottom: 1px solid var(--line);
+            vertical-align: top
+        }
+
+        th {
+            font-size: .82rem;
+            color: var(--muted);
+            background: #f8faf9
+        }
+
+        .architecture {
+            display: grid;
+            gap: 9px;
+            max-width: 700px;
+            margin: 15px auto;
+            text-align: center
+        }
+
+        .arch-node {
+            background: #f0f6f2;
+            border: 1px solid #d6e7dc;
+            border-radius: 10px;
+            padding: 12px;
+            font-weight: 650
+        }
+
+        .arrow {
+            color: var(--green);
+            font-size: 1.3rem;
+            line-height: 1
+        }
+
+        .arch-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 9px
+        }
+
+        .note {
+            background: #fff9e9;
+            border: 1px solid #f0dfb7;
+            padding: 13px;
+            border-radius: 10px;
+            color: #624a19
+        }
+
+        .alert {
+            padding: 13px 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            border: 1px solid
+        }
+
+        .alert.warn {
+            background: #fff8e8;
+            border-color: #f0dfb7;
+            color: #704e0d
+        }
+
+        .alert.info {
+            background: #eef6f2;
+            border-color: #d5e8dc;
+            color: #24563e
+        }
+
+        .summary-section {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 15px;
+            margin: 12px 0
+        }
+
+        .summary-row {
+            padding: 8px 0;
+            border-bottom: 1px solid #edf1ee
+        }
+
+        .summary-row:last-child {
+            border: 0
+        }
+
+        .summary-row b {
+            display: block;
+            font-size: .85rem
+        }
+
+        .summary-row span {
+            white-space: pre-wrap
+        }
+
+        footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: .82rem;
+            padding: 10px
+        }
+
+        @media(max-width:680px) {
+            .field-grid {
+                grid-template-columns: 1fr
+            }
+
+            .panel {
+                padding: 17px
+            }
+
+            .steps {
+                gap: 3px
+            }
+
+            .stats {
+                gap: 18px
+            }
+
+            .arch-grid {
+                grid-template-columns: 1fr
+            }
+
+            .actions button {
+                flex: 1
+            }
+        }
+
+        @media print {
+            body {
+                background: #fff
+            }
+
+            .no-print,
+            header .subtitle {
+                display: none !important
+            }
+
+            .panel {
+                box-shadow: none;
+                break-inside: avoid
+            }
+
+            .summary-section {
+                break-inside: avoid
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="header-inner">
+            <div class="eyebrow">Diagnóstico de performance</div>
+            <h1>Levantamento de Performance de Sistemas</h1>
+            <p class="subtitle">Levantamento técnico para conhecer a arquitetura, mapear dependências, antecipar riscos
+                e preparar testes de carga, stress, spike e endurance.</p>
+        </div>
+    </header>
+    <main>
+        <section class="panel no-print">
+            <div class="topline">
+                <div><strong>Preenchimento do levantamento</strong>
+                    <div class="muted small">As respostas ficam salvas localmente neste navegador.</div>
+                </div>
+                <div class="toolbar"><button class="secondary" id="exportJson">Exportar JSON</button><button
+                        class="secondary" id="importBtn">Importar JSON</button><input id="importFile" type="file"
+                        accept=".json,application/json" class="hidden"></div>
+            </div>
+            <div class="stats">
+                <div class="stat"><strong id="count">0/95</strong><span class="muted small">Campos preenchidos</span>
+                </div>
+                <div class="stat"><strong id="percent">0%</strong><span class="muted small">Progresso</span></div>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="progress"></div>
+            </div>
+            <div class="steps" id="stepDots" aria-label="Navegação pelas etapas"></div>
+        </section>
+        <section class="panel" id="formPanel">
+            <div class="topline">
+                <div>
+                    <div class="eyebrow" style="color:var(--green)">Etapa <span id="stepNumber">1</span> de 12</div>
+                    <h2 id="stepTitle"></h2>
+                    <p class="muted" id="stepDescription"></p>
+                </div><span class="muted small" id="stepCount"></span>
+            </div>
+            <div class="field-grid" id="fields"></div>
+            <div class="actions no-print"><button class="secondary" id="prevBtn">← Anterior</button>
+                <div class="toolbar"><button class="secondary" id="summaryBtn">Ver resumo</button><button
+                        id="nextBtn">Próxima etapa →</button></div>
+            </div>
+        </section>
+        <section class="panel hidden" id="summaryPanel">
+            <div class="topline">
+                <div>
+                    <div class="eyebrow" style="color:var(--green)">Consolidação</div>
+                    <h2>Resumo do levantamento</h2>
+                    <p class="muted">Revise as informações e copie ou exporte o resultado.</p>
+                </div><button class="secondary no-print" id="backForm">Voltar ao formulário</button>
+            </div>
+            <div id="summaryContent"></div>
+            <div class="actions no-print"><button id="copyReport">Copiar relatório</button>
+                <div class="toolbar"><button class="secondary" id="printReport">Imprimir / Salvar PDF</button><button
+                        class="secondary" id="downloadReport">Baixar TXT</button></div>
+            </div>
+        </section>
+        <section class="panel">
+            <h2>Matriz de identificação de possíveis gargalos</h2>
+            <p class="muted">Use a matriz como apoio para transformar respostas em hipóteses técnicas.</p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Camada</th>
+                            <th>Possível gargalo</th>
+                            <th>O que investigar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Frontend</td>
+                            <td>Lentidão de renderização</td>
+                            <td>Tempo de carregamento, JavaScript, chamadas e recursos estáticos.</td>
+                        </tr>
+                        <tr>
+                            <td>API / Backend</td>
+                            <td>Alto tempo de resposta</td>
+                            <td>CPU, threads, processamento, pools e serialização.</td>
+                        </tr>
+                        <tr>
+                            <td>Banco de dados</td>
+                            <td>Consultas lentas</td>
+                            <td>Locks, índices, planos de execução e conexões.</td>
+                        </tr>
+                        <tr>
+                            <td>Infraestrutura</td>
+                            <td>Saturação de recursos</td>
+                            <td>CPU, memória, disco, rede e autoscaling.</td>
+                        </tr>
+                        <tr>
+                            <td>Cache</td>
+                            <td>Baixa efetividade</td>
+                            <td>Cache hit/miss, TTL, invalidação e capacidade.</td>
+                        </tr>
+                        <tr>
+                            <td>Mensageria</td>
+                            <td>Acúmulo de filas</td>
+                            <td>Lag, throughput, consumidores e dead letter queue.</td>
+                        </tr>
+                        <tr>
+                            <td>Integrações</td>
+                            <td>Dependências lentas</td>
+                            <td>Latência, timeout, retries, circuit breaker e rate limit.</td>
+                        </tr>
+                        <tr>
+                            <td>Concorrência</td>
+                            <td>Contenção</td>
+                            <td>Deadlocks, locks, pool de threads e connection pool.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <section class="panel">
+            <h2>Visão conceitual de arquitetura</h2>
+            <p class="muted">Modelo ilustrativo. Substitua os componentes pelos elementos reais identificados no
+                levantamento.</p>
+            <div class="architecture">
+                <div class="arch-node">Usuários / Clientes</div>
+                <div class="arrow">↓</div>
+                <div class="arch-node">Load Balancer / CDN</div>
+                <div class="arrow">↓</div>
+                <div class="arch-node">Frontend / API Gateway</div>
+                <div class="arrow">↓</div>
+                <div class="arch-node">Backend / Microsserviços</div>
+                <div class="arrow">↓</div>
+                <div class="arch-grid">
+                    <div class="arch-node">Cache<br><span class="muted small">Redis</span></div>
+                    <div class="arch-node">Banco de dados<br><span class="muted small">SQL / NoSQL</span></div>
+                    <div class="arch-node">Mensageria<br><span class="muted small">Kafka / RabbitMQ</span></div>
+                    <div class="arch-node">APIs externas<br><span class="muted small">Terceiros</span></div>
+                </div>
+            </div>
+        </section>
+        <section class="panel">
+            <h2>Indicadores para acompanhar durante os testes</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Indicador</th>
+                            <th>O que pode revelar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Response Time</td>
+                            <td>Tempo de resposta percebido pelo usuário.</td>
+                        </tr>
+                        <tr>
+                            <td>P90 / P95 / P99</td>
+                            <td>Latência dos usuários mais afetados.</td>
+                        </tr>
+                        <tr>
+                            <td>Throughput</td>
+                            <td>Capacidade de processamento em RPS/TPS.</td>
+                        </tr>
+                        <tr>
+                            <td>Error Rate</td>
+                            <td>Falhas e instabilidade.</td>
+                        </tr>
+                        <tr>
+                            <td>CPU / Memory / Heap</td>
+                            <td>Saturação, consumo excessivo e vazamentos.</td>
+                        </tr>
+                        <tr>
+                            <td>GC</td>
+                            <td>Pausas e pressão de coleta de lixo.</td>
+                        </tr>
+                        <tr>
+                            <td>DB Connections / Query Duration</td>
+                            <td>Esgotamento de conexões e consultas lentas.</td>
+                        </tr>
+                        <tr>
+                            <td>Network I/O</td>
+                            <td>Gargalos de comunicação.</td>
+                        </tr>
+                        <tr>
+                            <td>Queue Lag</td>
+                            <td>Atraso no processamento assíncrono.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <section class="panel">
+            <h2>Diagnóstico preliminar de riscos</h2>
+            <p class="muted">Alertas automáticos baseados em regras simples. São hipóteses para investigação, não
+                confirmação de gargalo.</p>
+            <div id="diagnostics">
+                <p class="muted">Preencha o formulário para gerar recomendações.</p>
+            </div>
+        </section>
+        <section class="panel">
+            <h2>Entregáveis esperados</h2>
+            <ol>
+                <li>Mapa da arquitetura e suas dependências.</li>
+                <li>Mapa de volumetria: usuários simultâneos, TPS e RPS.</li>
+                <li>Matriz de riscos e possíveis gargalos por camada.</li>
+                <li>Plano de testes: carga, stress, spike e endurance.</li>
+                <li>Critérios de sucesso: latência, disponibilidade, erros e capacidade.</li>
+            </ol>
+            <div class="note"><strong>Recomendação:</strong> valide as hipóteses com arquitetura, desenvolvimento,
+                infraestrutura e banco de dados antes de definir a estratégia final de execução com k6, JMeter ou
+                ferramenta equivalente.</div>
+        </section>
+        <footer>Levantamento de Performance de Sistemas · Projeto HTML independente · Dados armazenados no navegador
+        </footer>
+    </main>
+    <script>
+        const stages = [
+            ["Identificação do sistema", "Informações gerais e responsáveis.", [
+                ["Nome do sistema", "text"], ["Descrição e objetivo do sistema", "textarea"], ["Área de negócio responsável", "text"], ["Responsável técnico / arquitetura", "text"], ["Ambiente disponível para testes", "select", ["Desenvolvimento", "Homologação", "Pré-produção", "Produção", "Ambiente dedicado", "Ainda não definido"]], ["URL / endereço da aplicação", "url"], ["Criticidade do sistema", "select", ["Baixa", "Média", "Alta", "Crítica"]]]],
+            ["Arquitetura e componentes", "Identifique os componentes que participam do processamento das requisições.", [
+                ["Estilo de arquitetura (monolítica, microsserviços, serverless etc.)", "textarea"], ["Tecnologias e linguagens utilizadas", "textarea"], ["Frontend / aplicações clientes", "textarea"], ["API Gateway / Load Balancer / CDN", "textarea"], ["Serviços e microsserviços envolvidos", "textarea"], ["Quantidade de instâncias e réplicas", "text"], ["Diagrama ou documentação da arquitetura", "textarea"], ["Principais fluxos de negócio", "textarea"]]],
+            ["Infraestrutura e hospedagem", "Mapeie recursos computacionais e capacidade disponível.", [
+                ["Modelo de hospedagem (cloud, on-premises ou híbrido)", "select", ["Cloud", "On-premises", "Híbrido", "Outro", "Não informado"]], ["Provedor de infraestrutura", "text"], ["Quantidade de servidores / nós", "text"], ["CPU disponível por instância", "text"], ["Memória RAM disponível por instância", "text"], ["Configuração de autoscaling", "textarea"], ["Limites de recursos configurados", "textarea"], ["Ferramentas de monitoramento da infraestrutura", "textarea"]]],
+            ["Banco de dados e persistência", "Identifique bancos, conexões, consultas e limitações.", [
+                ["Banco de dados utilizado (SQL / NoSQL)", "textarea"], ["Versão e configuração do banco", "textarea"], ["Quantidade de instâncias / nós", "text"], ["Volume atual de dados", "text"], ["Quantidade máxima de conexões", "number"], ["Configuração do connection pool", "textarea"], ["Consultas ou operações críticas", "textarea"], ["Índices, locks e estratégias de replicação", "textarea"]]],
+            ["Cache e armazenamento", "Entenda como o sistema reduz acessos e armazena informações.", [
+                ["Tecnologia de cache utilizada", "text"], ["Componentes que utilizam cache", "textarea"], ["Estratégia de cache (local, distribuído etc.)", "textarea"], ["TTL / tempo de expiração", "text"], ["Métricas de cache hit e cache miss", "textarea"], ["Capacidade e limites do cache", "text"], ["Estratégia de invalidação", "textarea"], ["Armazenamento de arquivos e objetos", "textarea"]]],
+            ["Mensageria e processamento assíncrono", "Mapeie filas, tópicos, consumidores e processamento em background.", [
+                ["Tecnologia de mensageria utilizada", "text"], ["Filas e tópicos existentes", "textarea"], ["Quantidade de produtores", "text"], ["Quantidade de consumidores", "text"], ["Throughput esperado das filas", "text"], ["Configuração de concorrência dos consumidores", "textarea"], ["Política de retry e dead letter queue", "textarea"], ["Métricas de lag e tamanho das filas", "textarea"]]],
+            ["Integrações e dependências externas", "Identifique serviços externos que podem influenciar o desempenho.", [
+                ["APIs externas consumidas", "textarea"], ["Quantidade de integrações críticas", "text"], ["Latência média conhecida das integrações", "text"], ["Timeout configurado por integração", "textarea"], ["Política de retry e circuit breaker", "textarea"], ["Limites de requisições (rate limit)", "textarea"], ["Dependências de terceiros críticas", "textarea"], ["Ambiente de homologação ou simulação disponível", "textarea"]]],
+            ["Volumetria e comportamento dos usuários", "Determine a demanda esperada e os padrões de utilização.", [
+                ["Quantidade de usuários cadastrados", "text"], ["Quantidade de usuários ativos", "text"], ["Quantidade de usuários simultâneos esperada", "number"], ["TPS / RPS médio esperado", "text"], ["TPS / RPS de pico esperado", "text"], ["Períodos de maior utilização", "textarea"], ["Distribuição geográfica dos usuários", "text"], ["Principais jornadas e operações utilizadas", "textarea"]]],
+            ["Requisitos e indicadores de performance", "Defina metas mensuráveis e limites aceitáveis.", [
+                ["Tempo de resposta médio esperado", "text"], ["Limite de P90", "text"], ["Limite de P95", "text"], ["Limite de P99", "text"], ["Throughput mínimo esperado", "text"], ["Taxa máxima de erros aceitável", "text"], ["Disponibilidade esperada", "text"], ["SLO / SLA e requisitos de negócio", "textarea"]]],
+            ["Observabilidade e monitoramento", "Verifique se será possível identificar gargalos durante a execução.", [
+                ["Ferramenta de monitoramento APM", "text"], ["Monitoramento de CPU e memória", "textarea"], ["Monitoramento de Garbage Collection", "textarea"], ["Monitoramento de conexões do banco", "textarea"], ["Monitoramento de queries e locks", "textarea"], ["Monitoramento de filas e consumidores", "textarea"], ["Logs, métricas e traces distribuídos", "textarea"], ["Dashboards e alertas disponíveis", "textarea"]]],
+            ["Estratégia e execução dos testes", "Defina como os testes serão realizados e quais cenários serão cobertos.", [
+                ["Ferramenta de teste (k6, JMeter etc.)", "select", ["k6", "Apache JMeter", "Gatling", "Locust", " outra / não definida"]], ["Cenários de negócio prioritários", "textarea"], ["Estratégia de teste de carga", "textarea"], ["Estratégia de teste de stress", "textarea"], ["Estratégia de teste de spike", "textarea"], ["Estratégia de teste de endurance", "textarea"], ["Duração e ramp-up dos testes", "textarea"], ["Massa de dados e usuários de teste", "textarea"]]],
+            ["Riscos, critérios e aprovações", "Registre restrições, riscos e condições para considerar o teste concluído.", [
+                ["Possíveis gargalos já conhecidos", "textarea"], ["Restrições do ambiente de testes", "textarea"], ["Riscos de impacto em outros sistemas", "textarea"], ["Plano de contingência durante os testes", "textarea"], ["Critérios de sucesso e aprovação", "textarea"], ["Responsáveis pelo acompanhamento", "textarea"], ["Janela autorizada para execução", "text"], ["Observações e recomendações finais", "textarea"]]]
+        ];
+        const total = stages.reduce((n, s) => n + s[2].length, 0);
+        let current = 0, answers = JSON.parse(localStorage.getItem("performanceFormAnswers") || "{}");
+        const $ = id => document.getElementById(id);
+        function key(i, j) { return `${i}_${j}` }
+        function escapeHtml(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])) }
+        function render() {
+            const [title, desc, fields] = stages[current]; $("stepNumber").textContent = current + 1; $("stepTitle").textContent = title; $("stepDescription").textContent = desc; $("stepCount").textContent = `${fields.length} campos`;
+            $("fields").innerHTML = fields.map(([label, type, opts], j) => {
+                let id = key(current, j), val = answers[id] ?? "", input = "";
+                if (type === "textarea") input = `<textarea id="${id}" data-key="${id}" placeholder="Informe os dados técnicos...">${escapeHtml(val)}</textarea>`;
+                else if (type === "select") input = `<select id="${id}" data-key="${id}"><option value="">Selecione...</option>${opts.map(o => `<option ${val === o ? "selected" : ""} value="${escapeHtml(o)}">${escapeHtml(o)}</option>`).join("")}</select>`;
+                else input = `<input id="${id}" data-key="${id}" type="${type}" value="${escapeHtml(val)}" placeholder="Preencha este campo">`;
+                return `<div class="field ${type === "textarea" ? "full" : ""}"><label for="${id}">${j + 1}. ${escapeHtml(label)}</label>${input}</div>`
+            }).join("");
+            $("fields").querySelectorAll("[data-key]").forEach(el => el.addEventListener("input", e => { answers[e.target.dataset.key] = e.target.value; save(); updateProgress(); renderDiagnostics() }));
+            $("prevBtn").disabled = current === 0; $("nextBtn").textContent = current === 11 ? "Concluir e ver resumo →" : "Próxima etapa →";
+            $("stepDots").innerHTML = stages.map((s, i) => `<button class="step-dot ${i === current ? "active" : isStageDone(i) ? "done" : ""}" title="Etapa ${i + 1}: ${escapeHtml(s[0])}" aria-label="Ir para etapa ${i + 1}" data-step="${i}"></button>`).join("");
+            $("stepDots").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { current = Number(b.dataset.step); render() }));
+        }
+        function isStageDone(i) { return stages[i][2].every((f, j) => String(answers[key(i, j)] || "").trim()) }
+        function save() { localStorage.setItem("performanceFormAnswers", JSON.stringify(answers)) }
+        function updateProgress() { let n = Object.values(answers).filter(v => String(v).trim()).length, p = Math.round(n / total * 100); $("count").textContent = `${n}/${total}`; $("percent").textContent = p + "%"; $("progress").style.width = p + "%"; $("stepDots").querySelectorAll("button").forEach((b, i) => b.classList.toggle("done", isStageDone(i))) }
+        function showSummary() { $("formPanel").classList.add("hidden"); $("summaryPanel").classList.remove("hidden"); $("summaryContent").innerHTML = stages.map((s, i) => `<div class="summary-section"><h3>${i + 1}. ${escapeHtml(s[0])}</h3><div class="muted small">${s[2].filter((f, j) => String(answers[key(i, j)] || "").trim()).length}/${s[2].length} preenchidos</div>${s[2].map((f, j) => `<div class="summary-row"><b>${escapeHtml(f[0])}</b><span>${escapeHtml(answers[key(i, j)] || "Não informado")}</span></div>`).join("")}</div>`).join(""); window.scrollTo({ top: $("summaryPanel").offsetTop - 20, behavior: "smooth" }) }
+        function reportText() { return stages.map((s, i) => `${i + 1}. ${s[0]}\n${s[2].map((f, j) => `${f[0]}: ${answers[key(i, j)] || "Não informado"}`).join("\n")}`).join("\n\n") }
+        function renderDiagnostics() {
+            let a = Object.values(answers).join(" ").toLowerCase(), alerts = [];
+            const db = stages[3][2].findIndex(f => f[0] === "Quantidade máxima de conexões"), users = stages[7][2].findIndex(f => f[0] === "Quantidade de usuários simultâneos esperada");
+            let dbv = Number(answers[key(3, db)]), uv = Number(answers[key(7, users)]);
+            if (dbv > 0 && uv > dbv) alerts.push(["Banco de dados", "A quantidade prevista de usuários simultâneos supera o limite informado de conexões. Investigue pool, concorrência, padrão de acesso e capacidade do banco."]);
+            if (/latência alta|lento|demorada|timeout/.test(a)) alerts.push(["Integrações / latência", "Foram mencionados termos relacionados a lentidão ou timeout. Avalie latência por dependência, timeouts, retries e circuit breaker."]);
+            if (/cpu.*(90|95|100)|satura/.test(a)) alerts.push(["Infraestrutura", "Há indicação de possível saturação de CPU. Correlacione uso, throttling, réplicas e throughput durante o teste."]);
+            if (/fila.*(acumul|cres|lag)|lag alto/.test(a)) alerts.push(["Mensageria", "Há indicação de acúmulo ou lag. Avalie taxa de produção, capacidade dos consumidores e tamanho das filas."]);
+            $("diagnostics").innerHTML = alerts.length ? alerts.map(([t, d]) => `<div class="alert warn"><strong>${escapeHtml(t)}</strong><br>${escapeHtml(d)}</div>`).join("") : '<div class="alert info">Nenhuma regra simples foi acionada com as respostas atuais. Isso não significa ausência de riscos; valide os dados e monitore todos os componentes.</div>';
+        }
+        $("prevBtn").onclick = () => { if (current > 0) { current--; render(); window.scrollTo({ top: 0, behavior: "smooth" }) } };
+        $("nextBtn").onclick = () => { if (current < 11) { current++; render(); window.scrollTo({ top: 0, behavior: "smooth" }) } else showSummary() };
+        $("summaryBtn").onclick = showSummary; $("backForm").onclick = () => { $("summaryPanel").classList.add("hidden"); $("formPanel").classList.remove("hidden"); window.scrollTo({ top: 0, behavior: "smooth" }) };
+        $("copyReport").onclick = async () => { try { await navigator.clipboard.writeText(reportText()); $("copyReport").textContent = "Relatório copiado!" } catch (e) { alert("Não foi possível copiar automaticamente. Use a opção Baixar TXT.") } };
+        $("printReport").onclick = () => window.print();
+        $("downloadReport").onclick = () => download("levantamento-performance.txt", reportText(), "text/plain;charset=utf-8");
+        $("exportJson").onclick = () => download("levantamento-performance.json", JSON.stringify({ exportadoEm: new Date().toISOString(), respostas: answers }, null, 2), "application/json");
+        function download(name, content, type) { let blob = new Blob([content], { type }), url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = name; a.click(); URL.revokeObjectURL(url) }
+        $("importBtn").onclick = () => $("importFile").click();
+        $("importFile").onchange = async e => { let file = e.target.files[0]; if (!file) return; try { let data = JSON.parse(await file.text()); answers = data.respostas || data; save(); render(); updateProgress(); renderDiagnostics(); alert("Respostas importadas com sucesso.") } catch (err) { alert("Arquivo JSON inválido.") } e.target.value = "" };
+        render(); updateProgress(); renderDiagnostics();
+    </script>
+</body>
+
+</html>
